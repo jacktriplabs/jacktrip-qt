@@ -128,23 +128,23 @@ if NOT exist %QT_SRC_PATH%\ (
         )
     )
     Set QT_SRC_URL=https://download.qt.io/archive/qt/%QT_MAJOR_VERSION%.%QT_MINOR_VERSION%/%QT_FULL_VERSION%/single/!QT_ARCHIVE_BASE_NAME!src-%QT_FULL_VERSION%.zip
-    curl -L !QT_SRC_URL! -o qt.zip
-    unzip -q qt.zip
+    curl --fail -L !QT_SRC_URL! -o qt.zip || EXIT /B 1
+    unzip -q qt.zip || EXIT /B 1
     if %QT_MAJOR_VERSION% EQU 6 (
         if %QT_MINOR_VERSION% EQU 8 (
             if %QT_PATCH_VERSION% GTR 2 if %QT_PATCH_VERSION% LSS 6 (
                 :: patch to fix missing <string> headers in webengine / chromium
                 :: see https://bugreports.qt.io/browse/QTBUG-137412
                 :: not needed in 6.8.6, which already includes them
-                patch --verbose -u -p 1 -d %QT_SRC_PATH% < patches\qt-6.8.3-webengine-gfx-win.patch
-                patch --verbose -u -p 1 -d %QT_SRC_PATH% < patches\qt-6.8.3-webengine-label-processing-win.patch
+                patch --verbose -u -p 1 -d %QT_SRC_PATH% < patches\qt-6.8.3-webengine-gfx-win.patch || EXIT /B 1
+                patch --verbose -u -p 1 -d %QT_SRC_PATH% < patches\qt-6.8.3-webengine-label-processing-win.patch || EXIT /B 1
             )
         )
     )
     :: patch to fix h264 support in chromium
     :: likely no longer required in 6.8.3+
     :: see https://bugreports.qt.io/browse/QTBUG-117478
-    patch --verbose -u -p 1 -d %QT_SRC_PATH% < patches\qt-win-webengine-h264.patch
+    patch --verbose -u -p 1 -d %QT_SRC_PATH% < patches\qt-win-webengine-h264.patch || EXIT /B 1
 )
 
 :: prepare qt build target
@@ -156,21 +156,19 @@ mkdir %QT_BUILD_PATH%
 echo QT Configure command
 echo "%QT_SRC_PATH:\=/%/configure.bat" -prefix "%QT_BUILD_PATH:\=/%" %QT_WINDOWS_OPTIONS% %QT_CONFIGURE_OPTIONS% -I "%QT_BUILD_PATH:\=/%/include" -L "%QT_BUILD_PATH:\=/%/lib"
 call "%QT_SRC_PATH:\=/%/configure.bat" -prefix "%QT_BUILD_PATH:\=/%" %QT_WINDOWS_OPTIONS% %QT_CONFIGURE_OPTIONS% -I "%QT_BUILD_PATH:\=/%/include" -L "%QT_BUILD_PATH:\=/%/lib"
-if %ERRORLEVEL% NEQ 0 EXIT /B 0
+if %ERRORLEVEL% NEQ 0 EXIT /B 1
 
 echo Building QT %QT_FULL_VERSION%
 if %QT_MAJOR_VERSION% EQU 5 (
     if %HAVE_JOM% EQU 1 (
-        jom /j 4
+        jom /j 4 || EXIT /B 1
     ) else (
-        nmake
+        nmake || EXIT /B 1
     )
-    if %ERRORLEVEL% NEQ 0 EXIT /B 0
-    nmake install
+    nmake install || EXIT /B 1
 ) else (
-    cmake --build . --parallel
-    if %ERRORLEVEL% NEQ 0 EXIT /B 0
-    cmake --install .
+    cmake --build . --parallel || EXIT /B 1
+    cmake --install . || EXIT /B 1
 )
 
 EXIT /B 0
