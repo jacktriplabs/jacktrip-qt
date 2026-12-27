@@ -72,14 +72,14 @@ jobs:
           qt-arch: 'linux/arm64'
           is-free: true
         - name: qt-6.8.3-static-osx
-          runs-on: macos-14
+          runs-on: macos-15
           qt-version: '6.8.3'
           qt-type: 'static'
           qt-arch: 'x86_64;arm64'
           is-free: true
           xcode-directory: /Applications/Xcode_16.2.app
         - name: qt-6.8.3-dynamic-osx
-          runs-on: macos-14-large
+          runs-on: macos-15-xlarge
           qt-version: '6.8.3'
           qt-type: 'dynamic'
           qt-arch: 'x86_64;arm64'
