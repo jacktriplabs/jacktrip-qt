@@ -10,7 +10,7 @@ set -e
 
 # default versions
 QT_DYNAMIC_BUILD=0
-QT_FULL_VERSION=6.8.3
+QT_FULL_VERSION=6.8.6
 OPENSSL_FULL_VERSION=3.5.5
 
 # display help information
@@ -123,6 +123,10 @@ if [[ ! -d "$QT_SRC_PATH" ]]; then
         if [[ $QT_PATCH_VERSION -gt 10 ]]; then
             QT_SRC_SUBDIR="src/"
         fi
+    fi
+    # 6.8.4+ are also published as qt-everywhere-opensource-src-<version>
+    if [[ $QT_MAJOR_VERSION -eq 6 && $QT_MINOR_VERSION -eq 8 && $QT_PATCH_VERSION -gt 3 ]]; then
+        QT_ARCHIVE_BASE_NAME=${QT_ARCHIVE_BASE_NAME}opensource-
     fi
     QT_SRC_URL="https://download.qt.io/archive/qt/${QT_MAJOR_VERSION}.${QT_MINOR_VERSION}/${QT_FULL_VERSION}/${QT_SRC_SUBDIR}single/${QT_ARCHIVE_BASE_NAME}src-${QT_FULL_VERSION}.tar.xz"
     echo "Downloading qt-${QT_FULL_VERSION} from ${QT_SRC_URL}"

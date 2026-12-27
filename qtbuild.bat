@@ -119,14 +119,23 @@ if NOT exist %QT_SRC_PATH%\ (
             )
         )
     )
+    :: 6.8.4+ are also published as qt-everywhere-opensource-src-<version>
+    if %QT_MAJOR_VERSION% EQU 6 (
+        if %QT_MINOR_VERSION% EQU 8 (
+            if %QT_PATCH_VERSION% GTR 3 (
+                Set QT_ARCHIVE_BASE_NAME=%QT_ARCHIVE_BASE_NAME%opensource-
+            )
+        )
+    )
     Set QT_SRC_URL=https://download.qt.io/archive/qt/%QT_MAJOR_VERSION%.%QT_MINOR_VERSION%/%QT_FULL_VERSION%/single/!QT_ARCHIVE_BASE_NAME!src-%QT_FULL_VERSION%.zip
     curl -L !QT_SRC_URL! -o qt.zip
     unzip -q qt.zip
     if %QT_MAJOR_VERSION% EQU 6 (
         if %QT_MINOR_VERSION% EQU 8 (
-            if %QT_PATCH_VERSION% GTR 2 (
+            if %QT_PATCH_VERSION% GTR 2 if %QT_PATCH_VERSION% LSS 6 (
                 :: patch to fix missing <string> headers in webengine / chromium
                 :: see https://bugreports.qt.io/browse/QTBUG-137412
+                :: not needed in 6.8.6, which already includes them
                 patch --verbose -u -p 1 -d %QT_SRC_PATH% < patches\qt-6.8.3-webengine-gfx-win.patch
                 patch --verbose -u -p 1 -d %QT_SRC_PATH% < patches\qt-6.8.3-webengine-label-processing-win.patch
             )
