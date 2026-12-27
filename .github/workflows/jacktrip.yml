@@ -66,7 +66,7 @@ jobs:
           qt-arch: 'linux/amd64'
           is-free: true
         - name: qt-6.8.3-static-linux-arm64
-          runs-on: ubuntu-22.04
+          runs-on: ubuntu-22.04-arm
           qt-version: '6.8.3'
           qt-type: 'static'
           qt-arch: 'linux/arm64'
@@ -148,13 +148,9 @@ jobs:
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Linux - Set up Docker Buildx (Build Cloud)
+      - name: Linux - Set up Docker Buildx
         if: runner.os == 'Linux' && (needs.preflight.outputs.upload_artifact == 'true' || matrix.is-free)
         uses: docker/setup-buildx-action@v3
-        with:
-          version: "lab:latest"
-          driver: cloud
-          endpoint: "jacktrip/test"
       - name: Linux - build Qt from source
         if: runner.os == 'Linux' && (needs.preflight.outputs.upload_artifact == 'true' || matrix.is-free)
         env:
